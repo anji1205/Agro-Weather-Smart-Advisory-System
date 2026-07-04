@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Weather App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 🌌 ANIMATION CANVAS — always behind everything -->
+<div id="weather-animation"></div>
+
+<div class="box">
+  <h1>🌦️ Agro-Weather Smart Advisory System</h1>
+
+  <input type="text" id="city" placeholder="Enter city name">
+  <button onclick="getWeather()">Search</button>
+  <button onclick="getLocation()">📍 Location</button>
+  <button onclick="testAlert()">🚨 Test Alerts</button>
+
+  <!-- Weather Card -->
+  <div class="card">
+    <h2 id="city-name">—</h2>
+    <p id="temp"></p>
+    <p id="humidity"></p>
+    <p id="wind"></p>
+    <p id="condition"></p>
+  </div>
+
+  <canvas id="chart"></canvas>
+
+  <button onclick="goToAdvisory()">🌱 Agriculture Advisory</button>
+  <button onclick="openChat()">💬 Chat with Agro Bot</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+
+<!-- ════════════════════════════════════════════════════
+     🌦️  WEATHER ANIMATION ENGINE
+     Detects condition from API → clears canvas → injects
+     the right animated elements + body class.
+═══════════════════════════════════════════════════════ -->
+<script>
+/* ── helpers ─────────────────────────────────────────── */
+const anim   = document.getElementById('weather-animation');
+const BODY   = document.body;
+const CONDS  = ['sunny','cloudy','rainy','snow','haze','thunderstorm'];
+
+function clearAnim() {
+  anim.innerHTML = '';
+  CONDS.forEach(c => BODY.classList.remove(c));
+}
+
+function rand(min, max) { return Math.random() * (max - min) + min; }
+
+/* ── ☀️  SUNNY ────────────────────────────────────────── */
+function animSunny() {
+  clearAnim(); BODY.classList.add('sunny');
+
+  // Sun orb
+  const orb = document.createElement('div');
+  orb.className = 'sun-orb'; anim.appendChild(orb);
+
+  // Rotating rays (8 spokes)
+  const rays = document.createElement('div');
+  rays.className = 'sun-rays';
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span');
+    const len = rand(18, 38);
+    s.style.cssText = `height:${len}px; margin-top:-${len}px; margin-left:-1.5px;
+      transform: rotate(${i*45}deg);`;
+    rays.appendChild(s);
+  }
+  anim.appendChild(rays);
+
+  // Lens flare
+  const f = document.createElement('div');
+  f.className = 'flare'; anim.appendChild(f);
+}
+
+/* ── ⛅  CLOUDY ───────────────────────────────────────── */
+function animCloudy() {
+  clearAnim(); BODY.classList.add('cloudy');
+  const configs = [
+    { top:40,  h:50, w:130, opacity:0.85, dur:22, delay:0   },
+    { top:100, h:38, w:100, opacity:0.65, dur:30, delay:-8  },
+    { top:65,  h:44, w:115, opacity:0.75, dur:26, delay:-14 },
+    { top:20,  h:30, w:80,  opacity:0.5,  dur:35, delay:-20 },
+  ];
+  configs.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'cloud';
+    el.style.cssText = `top:${c.top}px; height:${c.h}px; width:${c.w}px;
+      opacity:${c.opacity}; animation-duration:${c.dur}s;
+      animation-delay:${c.delay}s;`;
+    anim.appendChild(el);
+  });
+}
+
+/* ── 🌧️  RAINY ────────────────────────────────────────── */
+function animRainy() {
+  clearAnim(); BODY.classList.add('rainy');
+
+  // clouds above
+  [{top:20,h:42,w:110,dur:28,delay:0},{top:50,h:34,w:90,dur:34,delay:-12}].forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'cloud';
+    el.style.cssText = `top:${c.top}px; height:${c.h}px; width:${c.w}px;
+      opacity:0.55; animation-duration:${c.dur}s; animation-delay:${c.delay}s;`;
+    anim.appendChild(el);
+  });
+
+  // rain drops (120 of them)
+  for (let i = 0; i < 120; i++) {
+    const d = document.createElement('div');
+    d.className = 'rain-drop';
+    const h = rand(12, 28);
+    d.style.cssText = `left:${rand(0,100)}%;
+      height:${h}px;
+      animation-duration:${rand(0.55, 1.1)}s;
+      animation-delay:${rand(0, 1.5)}s;
+      opacity:${rand(0.5, 0.9)};`;
+    anim.appendChild(d);
+  }
+
+  // a few ripples
+  for (let i = 0; i < 10; i++) {
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    r.style.cssText = `left:${rand(5,90)}%;
+      animation-duration:${rand(1.0, 1.8)}s;
+      animation-delay:${rand(0, 1.5)}s;`;
+    anim.appendChild(r);
+  }
+}
+
+/* ── ❄️  SNOW ─────────────────────────────────────────── */
+function animSnow() {
+  clearAnim(); BODY.classList.add('snow');
+  const flakes = ['❄','❅','❆','✦','·'];
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    const size = rand(10, 22);
+    s.style.cssText = `left:${rand(0,100)}%;
+      font-size:${size}px;
+      animation-duration:${rand(3, 8)}s;
+      animation-delay:${rand(0, 5)}s;
+      opacity:${rand(0.5, 1)};`;
+    s.textContent = flakes[Math.floor(rand(0, flakes.length))];
+    anim.appendChild(s);
+  }
+}
+
+/* ── 🌫️  HAZE ─────────────────────────────────────────── */
+function animHaze() {
+  clearAnim(); BODY.classList.add('haze');
+  const tops   = [10, 80, 200, 320, 450, 580];
+  const heights= [120,80, 100, 90,  110, 75 ];
+  tops.forEach((t, i) => {
+    const f = document.createElement('div');
+    f.className = 'fog-layer';
+    f.style.cssText = `top:${t}px; height:${heights[i]}px;
+      animation-duration:${rand(7, 14)}s;
+      animation-delay:${rand(0, 5) * -1}s;`;
+    anim.appendChild(f);
+  });
+}
+
+/* ── ⛈️  THUNDERSTORM ─────────────────────────────────── */
+function animThunderstorm() {
+  clearAnim(); BODY.classList.add('thunderstorm');
+
+  // heavy rain
+  for (let i = 0; i < 160; i++) {
+    const d = document.createElement('div');
+    d.className = 'rain-drop';
+    const h = rand(16, 34);
+    d.style.cssText = `left:${rand(0,100)}%;
+      height:${h}px;
+      animation-duration:${rand(0.4, 0.8)}s;
+      animation-delay:${rand(0, 1.0)}s;
+      opacity:${rand(0.5, 1.0)};`;
+    anim.appendChild(d);
+  }
+
+  // dark storm clouds
+  [{top:0,h:55,w:150,dur:18,delay:0},{top:30,h:45,w:130,dur:24,delay:-8}].forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'cloud';
+    el.style.cssText = `top:${c.top}px; height:${c.h}px; width:${c.w}px;
+      background:rgba(30,30,50,0.8); opacity:0.9;
+      animation-duration:${c.dur}s; animation-delay:${c.delay}s;`;
+    anim.appendChild(el);
+  });
+
+  // lightning bolt + glow
+  const bolt = document.createElement('div');
+  bolt.className = 'lightning';
+  bolt.style.left = `${rand(25,65)}%`;
+  anim.appendChild(bolt);
+
+  const glow = document.createElement('div');
+  glow.className = 'lightning-glow';
+  anim.appendChild(glow);
+}
+
+/* ══════════════════════════════════════════════════════
+   🔌  PUBLIC API — call this after you get weather data
+   Pass the condition string from OpenWeatherMap, e.g.
+   "clear sky", "moderate rain", "heavy snow", etc.
+══════════════════════════════════════════════════════ */
+function setWeatherAnimation(conditionText) {
+  const c = (conditionText || '').toLowerCase();
+
+  if (c.includes('thunder') || c.includes('storm'))     return animThunderstorm();
+  if (c.includes('snow') || c.includes('sleet') ||
+      c.includes('blizzard') || c.includes('flurr'))     return animSnow();
+  if (c.includes('rain') || c.includes('drizzle') ||
+      c.includes('shower'))                               return animRainy();
+  if (c.includes('cloud') || c.includes('overcast') ||
+      c.includes('broken'))                               return animCloudy();
+  if (c.includes('haze') || c.includes('fog') ||
+      c.includes('mist') || c.includes('smoke') ||
+      c.includes('dust'))                                 return animHaze();
+  if (c.includes('clear') || c.includes('sun') ||
+      c.includes('fair'))                                 return animSunny();
+
+  // fallback: clear/default
+  clearAnim();
+}
+
+/* ══════════════════════════════════════════════════════
+   Hook into your existing script.js getWeather logic.
+   We patch the global after a short delay to ensure
+   script.js has already run.
+══════════════════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  // If script.js exposes a renderWeather or sets #condition text,
+  // we watch for that element to update and trigger animation.
+  const condEl = document.getElementById('condition');
+  if (!condEl) return;
+
+  const observer = new MutationObserver(() => {
+    const txt = condEl.textContent || '';
+    setWeatherAnimation(txt);
+  });
+  observer.observe(condEl, { childList: true, subtree: true, characterData: true });
+});
+
+// Also expose globally so script.js can call it directly:
+// e.g.  setWeatherAnimation(data.weather[0].description);
+window.setWeatherAnimation = setWeatherAnimation;
+</script>
+
+</body>
+</html>

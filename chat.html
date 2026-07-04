@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Agro Smart Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', Arial, sans-serif;
+      display: flex; flex-direction: column; height: 100vh;
+      background: linear-gradient(135deg, #0a1628 0%, #1a3a2a 50%, #0d2137 100%);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(90deg, #1b5e20, #2e7d32);
+      color: white; padding: 14px 16px; text-align: center;
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.3px;
+      position: relative; box-shadow: 0 2px 12px rgba(0,0,0,0.3); flex-shrink: 0;
+    }
+    .back-btn {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.15); color: white;
+      border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px;
+      border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.28); }
+    .voice-pill {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 0.7rem; padding: 4px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7); display: none;
+    }
+    .voice-pill.active {
+      display: block; background: rgba(229,57,53,0.35);
+      border-color: #ef5350; color: #ffcdd2;
+      animation: pillBlink 1s ease-in-out infinite;
+    }
+    .voice-pill.speaking {
+      display: block; background: rgba(46,125,50,0.35);
+      border-color: #66bb6a; color: #c8e6c9;
+    }
+    @keyframes pillBlink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+    #chat-body {
+      flex: 1; padding: 16px 12px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth;
+    }
+    #chat-body::-webkit-scrollbar { width: 4px; }
+    #chat-body::-webkit-scrollbar-thumb { background: rgba(82,183,136,0.3); border-radius: 4px; }
+    .msg {
+      padding: 11px 15px; border-radius: 16px; max-width: 78%;
+      font-size: 0.9rem; line-height: 1.5;
+      animation: msgPop 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes msgPop {
+      from { opacity:0; transform:scale(0.92) translateY(10px); }
+      to   { opacity:1; transform:scale(1) translateY(0); }
+    }
+    .user {
+      background: linear-gradient(135deg, #2e7d32, #43a047);
+      color: white; margin-left: auto; border-bottom-right-radius: 4px;
+    }
+    .bot {
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+      border: 1px solid rgba(82,183,136,0.2); color: #e8f5e9;
+      margin-right: auto; border-bottom-left-radius: 4px;
+    }
+    .typing { font-style: italic; color: rgba(200,230,200,0.6); font-size: 0.82rem; }
+    .voice-bubble {
+      background: rgba(229,57,53,0.12); border: 1px solid rgba(229,57,53,0.25);
+      color: #ffcdd2; font-size: 0.78rem; padding: 7px 12px;
+      border-radius: 10px; margin-left: auto; max-width: 78%; font-style: italic;
+    }
+    .quick-btns {
+      padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 7px;
+      justify-content: center; background: rgba(0,0,0,0.2);
+      border-top: 1px solid rgba(82,183,136,0.12); flex-shrink: 0;
+    }
+    .quick-btns button {
+      padding: 7px 13px; border: 1px solid rgba(82,183,136,0.3);
+      border-radius: 20px; background: rgba(82,183,136,0.1); color: #a5d6b7;
+      font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .quick-btns button:hover { background: rgba(82,183,136,0.25); color: #e8f5e9; transform: translateY(-1px); }
+    .input-box {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      background: rgba(0,0,0,0.25); border-top: 1px solid rgba(82,183,136,0.15); flex-shrink: 0;
+    }
+    #msg {
+      flex: 1; padding: 11px 16px; border: 1px solid rgba(82,183,136,0.25);
+      border-radius: 24px; background: rgba(255,255,255,0.08); color: #e8f5e9;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: border 0.2s;
+    }
+    #msg::placeholder { color: rgba(200,230,200,0.4); }
+    #msg:focus { border-color: rgba(82,183,136,0.5); }
+    .send-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #52b788, #2e7d32); color: white;
+      font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 3px 12px rgba(82,183,136,0.3); flex-shrink: 0;
+    }
+    .send-btn:hover { transform: scale(1.08); }
+    .send-btn:active { transform: scale(0.95); }
+    .mic-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid rgba(82,183,136,0.35); background: rgba(82,183,136,0.12);
+      color: #a5d6b7; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .mic-btn:hover { background: rgba(82,183,136,0.25); }
+    .mic-btn.listening {
+      background: rgba(229,57,53,0.25); border-color: #ef5350; color: #ef9a9a;
+      animation: micRing 1s ease-in-out infinite;
+    }
+    @keyframes micRing {
+      0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,0.3)}
+      50%{box-shadow:0 0 0 10px rgba(229,57,53,0)}
+    }
+    .waveform-bar {
+      display: none; align-items: center; justify-content: center; gap: 3px;
+      height: 30px; padding: 0 16px; background: rgba(229,57,53,0.08);
+      border-top: 1px solid rgba(229,57,53,0.15); flex-shrink: 0;
+    }
+    .waveform-bar.show { display: flex; }
+    .wbar {
+      width: 3px; height: 4px; border-radius: 3px; background: #ef5350;
+      animation: wbounce 0.5s ease-in-out infinite alternate;
+    }
+    .wbar:nth-child(1){animation-delay:0s}.wbar:nth-child(2){animation-delay:.06s}
+    .wbar:nth-child(3){animation-delay:.12s}.wbar:nth-child(4){animation-delay:.18s}
+    .wbar:nth-child(5){animation-delay:.12s}.wbar:nth-child(6){animation-delay:.06s}
+    .wbar:nth-child(7){animation-delay:0s}
+    @keyframes wbounce { from{height:3px;opacity:0.4} to{height:22px;opacity:1} }
+    .welcome { text-align: center; padding: 20px 10px; color: rgba(200,230,200,0.5); font-size: 0.82rem; line-height: 1.7; }
+    .welcome .icon { font-size: 2.5rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" onclick="goBack()">⬅ Back</button>
+  🤖 Agro Smart Assistant
+  <span class="voice-pill" id="voicePill">🔴 Listening…</span>
+</div>
+
+<div id="chat-body">
+  <div class="welcome">
+    <div class="icon">🌱</div>
+    Ask me about <b>crop</b>, <b>irrigation</b>, <b>soil</b>, <b>weather</b> or <b>disease</b>.<br>
+    Type your question or tap 🎙️ to <b>speak</b>.
+  </div>
+</div>
+
+<div class="waveform-bar" id="waveformBar">
+  <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+  <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+  <div class="wbar"></div>
+</div>
+
+<div class="quick-btns">
+  <button onclick="quickMsg('crop')">🌾 Crop</button>
+  <button onclick="quickMsg('irrigation')">💧 Irrigation</button>
+  <button onclick="quickMsg('soil')">🌱 Soil</button>
+  <button onclick="quickMsg('weather')">🌡️ Weather</button>
+  <button onclick="quickMsg('disease')">⚠️ Disease</button>
+  <button onclick="quickMsg('fertilizer')">🧪 Fertilizer</button>
+</div>
+
+<div class="input-box">
+  <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input">🎙️</button>
+  <input type="text" id="msg" placeholder="Type or speak…" onkeydown="if(event.key==='Enter') sendMsg()">
+  <button class="send-btn" onclick="sendMsg()">➤</button>
+</div>
+
+<script>
+let temp      = parseFloat(localStorage.getItem("temp"))     || 25;
+let humidity  = parseFloat(localStorage.getItem("humidity")) || 55;
+let wind      = parseFloat(localStorage.getItem("wind"))     || 5;
+let condition = (localStorage.getItem("condition") || "clear").toLowerCase();
+let city      = localStorage.getItem("city") || "your area";
+
+let recognition = null;
+let isListening = false;
+let finalTranscript = "";
+const synth = window.speechSynthesis;
+
+function goBack() { window.location.href = "index.html"; }
+
+function addMsg(text, cls) {
+  const chat = document.getElementById("chat-body");
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.innerHTML = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+function addVoiceBubble(text) {
+  const chat = document.getElementById("chat-body");
+  const div = document.createElement("div");
+  div.className = "voice-bubble";
+  div.textContent = "🎙️ \"" + text + "\"";
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+function quickMsg(text) {
+  document.getElementById("msg").value = text;
+  sendMsg();
+}
+function sendMsg() {
+  const input = document.getElementById("msg");
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, "user");
+  input.value = "";
+  const typing = addMsg("⌨️ Bot is typing…", "bot typing");
+  setTimeout(() => {
+    typing.remove();
+    const reply = getReply(text.toLowerCase());
+    addMsg(reply, "bot");
+    speak(reply.replace(/<[^>]+>/g, ""));
+  }, 700);
+}
+function getReply(text) {
+  if (text.includes("hello") || text.includes("hi") || text.includes("namaste"))
+    return "👋 Hello! I'm your Agro Assistant for <b>" + city + "</b>. Ask me about crop, irrigation, soil, weather, or disease.";
+  if (text.includes("crop") || text.includes("plant") || text.includes("grow") || text.includes("cultivat")) {
+    if (condition.includes("rain")) return "🌱 <b>Rice</b> is best for current rainy conditions. High moisture supports paddy growth.";
+    if (temp > 30) return "🌽 <b>Corn (Maize)</b> thrives in this warm climate. Ensure regular irrigation.";
+    if (temp >= 20 && humidity < 60) return "🌾 <b>Wheat</b> is ideal! Moderate temperature and low humidity are perfect.";
+    return "🌿 Current conditions suit <b>Lentils</b> or <b>Chickpeas</b> — both are adaptive crops.";
+  }
+  if (text.includes("irrig") || text.includes("water") || text.includes("sprinkl")) {
+    if (condition.includes("rain")) return "💧 <b>Skip irrigation today.</b> Rainfall provides sufficient moisture — save water!";
+    if (humidity < 40) return "🚿 <b>Increase watering urgently.</b> Humidity is critically low at " + humidity + "%.";
+    return "💧 <b>Normal schedule is fine.</b> Moisture levels are adequate.";
+  }
+  if (text.includes("soil") || text.includes("earth") || text.includes("ground")) {
+    if (condition.includes("rain")) return "🌱 <b>Clay soil</b> is ideal now — excellent water retention in rainy conditions.";
+    if (temp > 30) return "🌱 <b>Sandy loam</b> is preferred in heat — drains well and prevents root rot.";
+    return "🌱 <b>Loamy soil</b> is best for current mild conditions — balanced drainage.";
+  }
+  if (text.includes("weather") || text.includes("temp") || text.includes("condition")) {
+    return "🌡️ <b>" + temp.toFixed(1) + "°C</b> &nbsp;|&nbsp; 💧 Humidity: <b>" + humidity + "%</b> &nbsp;|&nbsp; 💨 Wind: <b>" + wind + " m/s</b><br><small style='opacity:0.7'>Condition: " + condition + " &nbsp;|&nbsp; 📍 " + city + "</small>";
+  }
+  if (text.includes("disease") || text.includes("pest") || text.includes("fungus") || text.includes("blight")) {
+    if (temp > 30 && humidity > 70) return "⚠️ <b>High disease risk!</b> Hot + humid — ideal for fungal blight. Apply fungicide immediately.";
+    if (humidity > 75) return "⚠️ <b>Moderate risk.</b> High humidity can trigger mildew. Monitor crops daily.";
+    return "✅ <b>Low disease risk.</b> Current conditions are healthy.";
+  }
+  if (text.includes("fertili") || text.includes("nutrient") || text.includes("npk")) {
+    if (condition.includes("clear")) return "☀️ <b>Perfect day for fertilizer!</b> Apply NPK in the morning for best absorption.";
+    if (condition.includes("rain")) return "🌧️ <b>Avoid fertilizing today.</b> Rain will wash away nutrients.";
+    return "🌿 Apply <b>organic compost</b> in cool morning hours.";
+  }
+  if (text.includes("wind") || text.includes("storm") || text.includes("alert")) {
+    if (wind > 12) return "🌪️ <b>Strong wind alert!</b> " + wind + " m/s. Secure greenhouse and support tall plants.";
+    return "💨 Wind speed is " + wind + " m/s — within safe limits.";
+  }
+  if (text.includes("harvest") || text.includes("reap")) {
+    if (condition.includes("clear")) return "☀️ <b>Excellent harvest conditions!</b> Clear skies — ideal for cutting and drying.";
+    if (condition.includes("rain")) return "🌧️ <b>Delay harvesting.</b> Wet conditions increase spoilage risk.";
+    return "🌾 Harvest conditions are moderate. Check soil firmness before machinery entry.";
+  }
+  if (text.includes("help") || text.includes("what can"))
+    return "🎙️ You can ask about:<br><b>crop · irrigation · soil · weather · disease · fertilizer · wind · harvest</b><br>Tap 🎙️ mic button to speak!";
+  return "🤖 I didn't understand that. Try asking about <b>crop, irrigation, soil, weather, disease</b> or <b>fertilizer</b>.";
+}
+function speak(text) {
+  if (!synth) return;
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = "en-IN"; utt.rate = 0.95; utt.pitch = 1.05;
+  const pill = document.getElementById("voicePill");
+  utt.onstart = () => { pill.textContent = "🔊 Speaking…"; pill.className = "voice-pill speaking"; };
+  utt.onend   = () => { pill.className = "voice-pill"; };
+  synth.speak(utt);
+}
+function toggleMic() {
+  if (isListening) { recognition && recognition.stop(); }
+  else { startMic(); }
+}
+function startMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { addMsg("❌ Voice not supported. Please use Chrome.", "bot"); return; }
+  recognition = new SR();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.onstart = () => {
+    isListening = true; finalTranscript = "";
+    document.getElementById("micBtn").classList.add("listening");
+    document.getElementById("waveformBar").classList.add("show");
+    const pill = document.getElementById("voicePill");
+    pill.textContent = "🔴 Listening…"; pill.className = "voice-pill active";
+  };
+  recognition.onresult = (e) => {
+    let interim = ""; finalTranscript = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTranscript += t; else interim += t;
+    }
+    document.getElementById("msg").value = finalTranscript || interim;
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById("micBtn").classList.remove("listening");
+    document.getElementById("waveformBar").classList.remove("show");
+    document.getElementById("voicePill").className = "voice-pill";
+    if (finalTranscript.trim()) {
+      document.getElementById("msg").value = "";
+      addVoiceBubble(finalTranscript.trim());
+      const typing = addMsg("⌨️ Bot is typing…", "bot typing");
+      setTimeout(() => {
+        typing.remove();
+        const reply = getReply(finalTranscript.toLowerCase().trim());
+        addMsg(reply, "bot");
+        speak(reply.replace(/<[^>]+>/g, ""));
+      }, 600);
+    }
+  };
+  recognition.onerror = (e) => {
+    isListening = false;
+    document.getElementById("micBtn").classList.remove("listening");
+    document.getElementById("waveformBar").classList.remove("show");
+    document.getElementById("voicePill").className = "voice-pill";
+    addMsg(e.error === "not-allowed" ? "❌ Mic blocked. Allow mic access in browser settings." : "⚠️ Voice error: " + e.error, "bot");
+  };
+  try { recognition.start(); } catch(err) { addMsg("⚠️ Could not start microphone.", "bot"); }
+}
+</script>
+</body>
+</html>

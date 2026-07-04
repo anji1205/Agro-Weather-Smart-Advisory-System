@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Agriculture Advisory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-deep: #1a3a2a;
+      --green-mid: #2d6a4f;
+      --green-light: #52b788;
+      --gold: #d4a853;
+      --cream: #f5f0e8;
+      --soil: #6b4226;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--green-deep);
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════════
+       🌄 SKY GRADIENT BACKGROUND
+    ═══════════════════════════════════════ */
+    .sky {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg,
+        #0a1628 0%,
+        #0d2137 20%,
+        #1a3a2a 55%,
+        #2d5016 75%,
+        #1a3a2a 100%);
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       ✨ STARS
+    ═══════════════════════════════════════ */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 40%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.4); }
+    }
+
+    /* ═══════════════════════════════════════
+       🌙 MOON
+    ═══════════════════════════════════════ */
+    .moon {
+      position: fixed;
+      top: 32px; right: 80px;
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, #fffde7, #f9d67a 55%, #e5b840);
+      box-shadow: 0 0 0 12px rgba(249,214,122,0.12),
+                  0 0 0 30px rgba(249,214,122,0.06),
+                  0 0 60px rgba(249,214,122,0.3);
+      animation: moonGlow 4s ease-in-out infinite;
+      z-index: 2;
+    }
+    @keyframes moonGlow {
+      0%,100% { box-shadow: 0 0 0 12px rgba(249,214,122,0.12), 0 0 0 30px rgba(249,214,122,0.06), 0 0 60px rgba(249,214,122,0.3); }
+      50%     { box-shadow: 0 0 0 18px rgba(249,214,122,0.18), 0 0 0 42px rgba(249,214,122,0.09), 0 0 90px rgba(249,214,122,0.4); }
+    }
+
+    /* ═══════════════════════════════════════
+       ☁️ DRIFTING CLOUDS
+    ═══════════════════════════════════════ */
+    .cloud-layer {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 35%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.07);
+      border-radius: 60px;
+      animation: cloudFloat linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud::before { width: 65%; height: 160%; top: -45%; left: 15%; }
+    .cloud::after  { width: 42%; height: 125%; top: -28%; right: 18%; }
+    @keyframes cloudFloat {
+      from { left: -280px; }
+      to   { left: 110%; }
+    }
+
+    /* ═══════════════════════════════════════
+       🌾 WHEAT FIELD — bottom band
+    ═══════════════════════════════════════ */
+    .field-layer {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 240px;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    /* Dirt / soil hill */
+    .field-layer::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: -5%;
+      width: 110%; height: 80px;
+      background: linear-gradient(180deg, #3d220e 0%, #6b4226 100%);
+      border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+    }
+
+    .stalk {
+      position: absolute;
+      bottom: 55px;
+      transform-origin: bottom center;
+      animation: sway ease-in-out infinite alternate;
+    }
+    @keyframes sway {
+      from { transform: rotate(-4deg); }
+      to   { transform: rotate(4deg); }
+    }
+
+    /* ═══════════════════════════════════════
+       🌻 SUNFLOWER (decorative)
+    ═══════════════════════════════════════ */
+    .sunflower-wrap {
+      position: fixed;
+      bottom: 58px; left: 28px;
+      z-index: 5;
+      animation: sunflowerSway 3.5s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+    }
+    @keyframes sunflowerSway {
+      from { transform: rotate(-5deg); }
+      to   { transform: rotate(5deg); }
+    }
+
+    /* ═══════════════════════════════════════
+       🦋 BUTTERFLIES
+    ═══════════════════════════════════════ */
+    .butterfly {
+      position: fixed;
+      z-index: 6;
+      font-size: 22px;
+      animation: flyPath linear infinite;
+      pointer-events: none;
+    }
+    @keyframes flyPath {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
+      25%  { transform: translateX(60px) translateY(-40px) rotate(10deg); }
+      50%  { transform: translateX(30px) translateY(-80px) rotate(-5deg); }
+      75%  { transform: translateX(90px) translateY(-30px) rotate(12deg); }
+      100% { transform: translateX(0)   translateY(0)    rotate(0deg); }
+    }
+    .wing-flap {
+      display: inline-block;
+      animation: wingFlap 0.18s ease-in-out infinite alternate;
+    }
+    @keyframes wingFlap {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0.4); }
+    }
+
+    /* ═══════════════════════════════════════
+       💧 WATER DROPLET PARTICLES
+    ═══════════════════════════════════════ */
+    .dew {
+      position: fixed;
+      z-index: 4;
+      width: 5px; height: 8px;
+      background: radial-gradient(ellipse at 40% 30%, rgba(174,214,241,0.95), rgba(100,180,230,0.5));
+      border-radius: 50% 50% 60% 60%;
+      animation: dewFall linear infinite;
+      pointer-events: none;
+    }
+    @keyframes dewFall {
+      0%   { opacity: 0; transform: translateY(-20px); }
+      10%  { opacity: 1; }
+      85%  { opacity: 0.8; }
+      100% { opacity: 0; transform: translateY(100vh); }
+    }
+
+    /* ═══════════════════════════════════════
+       🌿 FLOATING LEAVES
+    ═══════════════════════════════════════ */
+    .leaf {
+      position: fixed;
+      z-index: 5;
+      font-size: 18px;
+      animation: leafDrift linear infinite;
+      pointer-events: none;
+    }
+    @keyframes leafDrift {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translateX(-60px) translateY(50vh) rotate(180deg); }
+      90%  { opacity: 0.7; }
+      100% { transform: translateX(30px) translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════
+       🔲 MAIN CARD
+    ═══════════════════════════════════════ */
+    .container {
+      position: relative;
+      z-index: 20;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 260px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(10, 28, 18, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(82, 183, 136, 0.25);
+      border-radius: 28px;
+      padding: 36px 32px 40px;
+      box-shadow:
+        0 0 0 1px rgba(82,183,136,0.08),
+        0 24px 64px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.07);
+      animation: cardReveal 0.9s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(40px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ─── Header ─── */
+    .card-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo-ring {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #52b788, #1a3a2a);
+      box-shadow: 0 0 0 6px rgba(82,183,136,0.15), 0 0 30px rgba(82,183,136,0.3);
+      font-size: 32px;
+      margin-bottom: 14px;
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%,100% { box-shadow: 0 0 0 6px rgba(82,183,136,0.15), 0 0 30px rgba(82,183,136,0.3); }
+      50%     { box-shadow: 0 0 0 12px rgba(82,183,136,0.22), 0 0 50px rgba(82,183,136,0.45); }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #e8f5e9;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .city-label {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--green-light);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ─── Alert ─── */
+    .alert-box {
+      display: none;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(255,60,60,0.18), rgba(200,40,40,0.08));
+      border: 1px solid rgba(255,80,80,0.35);
+      border-left: 4px solid #ff4444;
+      border-radius: 14px;
+      color: #ffb3b3;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: pre-line;
+      animation: alertPulse 2s ease-in-out infinite;
+    }
+    @keyframes alertPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,60,60,0); }
+      50%     { box-shadow: 0 0 16px rgba(255,60,60,0.2); }
+    }
+
+    /* ─── Advice Sections ─── */
+    .advice-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .advice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      background: rgba(82,183,136,0.07);
+      border: 1px solid rgba(82,183,136,0.15);
+      border-radius: 16px;
+      animation: itemSlide 0.6s cubic-bezier(0.22,1,0.36,1) both;
+      transition: background 0.2s;
+    }
+    .advice-item:hover {
+      background: rgba(82,183,136,0.13);
+    }
+    @keyframes itemSlide {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .advice-emoji {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .advice-text {
+      font-size: 0.92rem;
+      color: #c8e6c9;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .advice-text strong {
+      display: block;
+      color: var(--green-light);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 3px;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(82,183,136,0.3), transparent);
+      margin: 20px 0;
+    }
+
+    /* ─── Back button ─── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+      border: 1px solid rgba(82,183,136,0.4);
+      border-radius: 50px;
+      color: #c8e6c9;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .back-btn:hover {
+      background: linear-gradient(135deg, var(--green-light), var(--green-mid));
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(82,183,136,0.3);
+    }
+
+    /* ─── Firefly ─── */
+    .firefly {
+      position: fixed;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: #ade8ad;
+      box-shadow: 0 0 6px 3px rgba(173,232,173,0.7);
+      z-index: 6;
+      pointer-events: none;
+      animation: fireflyMove linear infinite, fireflyBlink ease-in-out infinite;
+    }
+    @keyframes fireflyMove {
+      0%   { transform: translate(0, 0); }
+      20%  { transform: translate(60px, -40px); }
+      40%  { transform: translate(-30px, -80px); }
+      60%  { transform: translate(80px, -60px); }
+      80%  { transform: translate(-50px, -20px); }
+      100% { transform: translate(0, 0); }
+    }
+    @keyframes fireflyBlink {
+      0%,40%,60%,100% { opacity: 1; }
+      50%              { opacity: 0.05; }
+    }
+
+    /* ═══════════════════════════════════════
+       🌾 SVG WHEAT STALKS
+    ═══════════════════════════════════════ */
+    .wheat-svg {
+      position: fixed;
+      bottom: 55px;
+      z-index: 3;
+    }
+
+    /* ─── Progress bar accent ─── */
+    .card-glow {
+      position: absolute;
+      top: -1px; left: 15%; right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green-light), transparent);
+      border-radius: 2px;
+    }
+
+    /* ═══════════════════════════════════════
+       🎙️ VOICE COMMAND SYSTEM
+    ═══════════════════════════════════════ */
+
+    /* Floating mic button */
+    .voice-fab {
+      position: fixed;
+      bottom: 270px; right: 24px;
+      z-index: 50;
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #52b788, #1a3a2a);
+      box-shadow: 0 6px 28px rgba(82,183,136,0.45), 0 0 0 0 rgba(82,183,136,0.3);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .voice-fab:hover { transform: scale(1.08); }
+    .voice-fab.listening {
+      background: linear-gradient(135deg, #e53935, #b71c1c);
+      animation: micPulse 1s ease-in-out infinite;
+      box-shadow: 0 6px 28px rgba(229,57,53,0.5), 0 0 0 12px rgba(229,57,53,0.15);
+    }
+    @keyframes micPulse {
+      0%,100% { box-shadow: 0 6px 28px rgba(229,57,53,0.5), 0 0 0 8px rgba(229,57,53,0.15); }
+      50%     { box-shadow: 0 6px 28px rgba(229,57,53,0.7), 0 0 0 20px rgba(229,57,53,0.08); }
+    }
+
+    /* Voice Panel */
+    .voice-panel {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 45;
+      background: linear-gradient(180deg, rgba(10,24,18,0.0) 0%, rgba(10,24,18,0.97) 18%);
+      padding: 24px 20px 28px;
+      transform: translateY(100%);
+      transition: transform 0.45s cubic-bezier(0.22,1,0.36,1);
+      backdrop-filter: blur(16px);
+    }
+    .voice-panel.open { transform: translateY(0); }
+
+    .voice-panel-inner {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* Waveform bars */
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 48px;
+      margin-bottom: 14px;
+    }
+    .wave-bar {
+      width: 4px;
+      border-radius: 4px;
+      background: var(--green-light);
+      height: 6px;
+      transition: height 0.1s;
+    }
+    .voice-panel.listening .wave-bar {
+      animation: waveBounce 0.6s ease-in-out infinite alternate;
+    }
+    .wave-bar:nth-child(1)  { animation-delay: 0.00s; }
+    .wave-bar:nth-child(2)  { animation-delay: 0.05s; }
+    .wave-bar:nth-child(3)  { animation-delay: 0.10s; }
+    .wave-bar:nth-child(4)  { animation-delay: 0.15s; }
+    .wave-bar:nth-child(5)  { animation-delay: 0.20s; }
+    .wave-bar:nth-child(6)  { animation-delay: 0.15s; }
+    .wave-bar:nth-child(7)  { animation-delay: 0.10s; }
+    .wave-bar:nth-child(8)  { animation-delay: 0.05s; }
+    .wave-bar:nth-child(9)  { animation-delay: 0.00s; }
+    .wave-bar:nth-child(10) { animation-delay: 0.08s; }
+    .wave-bar:nth-child(11) { animation-delay: 0.13s; }
+    .wave-bar:nth-child(12) { animation-delay: 0.18s; }
+    @keyframes waveBounce {
+      from { height: 4px; opacity: 0.4; }
+      to   { height: 38px; opacity: 1; }
+    }
+
+    /* Status text */
+    .voice-status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(200,230,200,0.7);
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+      min-height: 20px;
+    }
+    .voice-status.active { color: #ff6b6b; font-weight: 600; }
+    .voice-status.speaking { color: #52b788; font-weight: 600; }
+
+    /* Transcript bubble */
+    .voice-transcript {
+      background: rgba(82,183,136,0.1);
+      border: 1px solid rgba(82,183,136,0.2);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #c8e6c9;
+      font-size: 0.9rem;
+      min-height: 44px;
+      margin-bottom: 14px;
+      text-align: center;
+      display: none;
+      line-height: 1.5;
+    }
+    .voice-transcript.show { display: block; }
+
+    /* Reply bubble */
+    .voice-reply {
+      background: linear-gradient(135deg, rgba(45,106,79,0.35), rgba(26,58,42,0.5));
+      border: 1px solid rgba(82,183,136,0.25);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #e8f5e9;
+      font-size: 0.9rem;
+      min-height: 48px;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.6;
+    }
+    .voice-reply.show { display: block; }
+    .voice-reply .reply-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--green-light);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    /* Quick command chips */
+    .voice-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 50px;
+      border: 1px solid rgba(82,183,136,0.3);
+      background: rgba(82,183,136,0.08);
+      color: #a5d6b7;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .chip:hover {
+      background: rgba(82,183,136,0.22);
+      color: #e8f5e9;
+      transform: translateY(-1px);
+    }
+
+    /* Close strip */
+    .voice-close {
+      text-align: center;
+      padding-top: 6px;
+    }
+    .voice-close button {
+      background: none;
+      border: none;
+      color: rgba(200,230,200,0.4);
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.4px;
+    }
+    .voice-close button:hover { color: rgba(200,230,200,0.8); }
+
+    /* Hint text under FAB */
+    .voice-hint {
+      position: fixed;
+      bottom: 278px; right: 90px;
+      z-index: 50;
+      background: rgba(10,24,18,0.82);
+      border: 1px solid rgba(82,183,136,0.25);
+      color: #a5d6b7;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: all 0.3s;
+    }
+    .voice-hint.show { opacity: 1; transform: translateX(0); }
+
+  </style>
+</head>
+<body>
+
+<!-- 🌌 SKY -->
+<div class="sky"></div>
+
+<!-- ✨ STARS -->
+<div class="stars" id="stars"></div>
+
+<!-- 🌙 MOON -->
+<div class="moon"></div>
+
+<!-- ☁️ CLOUDS -->
+<div class="cloud-layer" id="clouds"></div>
+
+<!-- 🌾 WHEAT FIELD LAYER -->
+<div class="field-layer" id="field"></div>
+
+<!-- 🌻 SUNFLOWER -->
+<div class="sunflower-wrap" id="sunflower"></div>
+
+<!-- 🎙️ VOICE HINT -->
+<div class="voice-hint" id="voiceHint">🎙️ Tap to speak</div>
+
+<!-- 🎙️ FLOATING MIC BUTTON -->
+<button class="voice-fab" id="voiceFab" onclick="toggleVoice()" title="Voice Command">🎙️</button>
+
+<!-- 🎙️ VOICE PANEL (slides up from bottom) -->
+<div class="voice-panel" id="voicePanel">
+  <div class="voice-panel-inner">
+    <div class="waveform" id="waveform">
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+    </div>
+    <div class="voice-status" id="voiceStatus">Say a command or tap a chip below</div>
+    <div class="voice-transcript" id="voiceTranscript"></div>
+    <div class="voice-reply" id="voiceReply">
+      <div class="reply-label">🌱 Advisory Bot</div>
+      <div id="voiceReplyText"></div>
+    </div>
+    <div class="voice-chips">
+      <button class="chip" onclick="runChip('what crop should I grow')">🌾 Best Crop</button>
+      <button class="chip" onclick="runChip('irrigation advice')">💧 Irrigation</button>
+      <button class="chip" onclick="runChip('weather conditions')">🌡️ Weather</button>
+      <button class="chip" onclick="runChip('disease risk')">⚠️ Disease Risk</button>
+      <button class="chip" onclick="runChip('fertilizer advice')">🧪 Fertilizer</button>
+      <button class="chip" onclick="runChip('wind alert')">🌪️ Wind Alert</button>
+    </div>
+    <div class="voice-close"><button onclick="closeVoicePanel()">✕ Close</button></div>
+  </div>
+</div>
+
+<!-- 🔲 MAIN CONTENT -->
+<div class="container">
+  <div class="card" style="position:relative;">
+    <div class="card-glow"></div>
+
+    <div class="card-header">
+      <div class="logo-ring">🌱</div>
+      <h1>Smart Farming<br>Advisory</h1>
+      <p class="city-label" id="city">Loading location…</p>
+    </div>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <div class="advice-wrap" id="adviceWrap"></div>
+
+    <div class="divider"></div>
+
+    <div style="text-align:center;">
+      <a href="index.html" class="back-btn">⬅ Back to Weather</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   DATA FROM LOCALSTORAGE
+══════════════════════════════════════ */
+let city      = localStorage.getItem("city")      || "Your Farm";
+let temp      = parseFloat(localStorage.getItem("temp"))     || 25;
+let humidity  = parseFloat(localStorage.getItem("humidity")) || 55;
+let wind      = parseFloat(localStorage.getItem("wind"))     || 5;
+let condition = (localStorage.getItem("condition") || "clear").toLowerCase();
+
+document.getElementById("city").innerText = "📍 " + city;
+
+/* ── Advice Logic ── */
+const adviceItems = [];
+let alertMsg = "";
+
+if (condition.includes("rain") || humidity > 75) alertMsg += "🌧️ Heavy Rain Alert\n";
+if (temp > 35) alertMsg += "🔥 Heatwave Alert – protect crops!\n";
+if (temp < 10) alertMsg += "❄️ Frost Alert – cover seedlings!\n";
+if (wind > 12) alertMsg += "🌪️ Strong Wind Alert\n";
+
+if (temp >= 20 && temp <= 30 && humidity < 60)
+  adviceItems.push({ emoji: "🌾", label: "Crop Suggestion", text: "Wheat is suitable for cultivation in current conditions." });
+if (condition.includes("rain"))
+  adviceItems.push({ emoji: "🌱", label: "Crop Suggestion", text: "Rice is ideal — good rainfall moisture available." });
+if (temp > 30)
+  adviceItems.push({ emoji: "🌽", label: "Crop Suggestion", text: "Corn thrives in this warm climate — suitable for planting." });
+
+if (condition.includes("rain"))
+  adviceItems.push({ emoji: "💧", label: "Irrigation", text: "No irrigation needed — rainfall is sufficient." });
+else if (humidity < 40)
+  adviceItems.push({ emoji: "💧", label: "Irrigation", text: "Increase watering frequency — soil moisture is low." });
+else
+  adviceItems.push({ emoji: "💧", label: "Irrigation", text: "Maintain normal watering schedule." });
+
+if (temp > 30 && humidity > 70)
+  adviceItems.push({ emoji: "⚠️", label: "Disease Risk", text: "High risk of plant disease — monitor crops closely." });
+if (condition.includes("clear"))
+  adviceItems.push({ emoji: "☀️", label: "Field Activity", text: "Excellent day for fertilizer application and spraying." });
+
+adviceItems.push({ emoji: "🌡️", label: "Current Conditions", text: `Temp: ${temp.toFixed(1)}°C · Humidity: ${humidity}% · Wind: ${wind} m/s` });
+
+/* ── Render Alert ── */
+if (alertMsg) {
+  const ab = document.getElementById("alertBox");
+  ab.style.display = "block";
+  ab.innerText = alertMsg.trim();
+}
+
+/* ── Render Advice Cards ── */
+const wrap = document.getElementById("adviceWrap");
+adviceItems.forEach((item, i) => {
+  const div = document.createElement("div");
+  div.className = "advice-item";
+  div.style.animationDelay = (i * 0.1 + 0.3) + "s";
+  div.innerHTML = `
+    <div class="advice-emoji">${item.emoji}</div>
+    <div class="advice-text"><strong>${item.label}</strong>${item.text}</div>
+  `;
+  wrap.appendChild(div);
+});
+
+/* ══════════════════════════════════════
+   ✨ STARS
+══════════════════════════════════════ */
+const starsEl = document.getElementById("stars");
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement("div");
+  s.className = "star";
+  const sz = Math.random() * 2.2 + 0.6;
+  s.style.cssText = `
+    width:${sz}px; height:${sz}px;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    animation-duration:${(Math.random()*3+2).toFixed(1)}s;
+    animation-delay:${(Math.random()*4).toFixed(1)}s;
+  `;
+  starsEl.appendChild(s);
+}
+
+/* ══════════════════════════════════════
+   ☁️ CLOUDS
+══════════════════════════════════════ */
+const cloudEl = document.getElementById("clouds");
+const cloudCfgs = [
+  {top:18, h:44, w:120, op:0.55, dur:32, delay:0},
+  {top:52, h:32, w:90,  op:0.35, dur:45, delay:-18},
+  {top:10, h:28, w:75,  op:0.28, dur:55, delay:-30},
+];
+cloudCfgs.forEach(c => {
+  const el = document.createElement("div");
+  el.className = "cloud";
+  el.style.cssText = `top:${c.top}px;height:${c.h}px;width:${c.w}px;opacity:${c.op};animation-duration:${c.dur}s;animation-delay:${c.delay}s;`;
+  cloudEl.appendChild(el);
+});
+
+/* ══════════════════════════════════════
+   🌾 WHEAT SVG STALKS
+══════════════════════════════════════ */
+function makeWheat(x, height, color, delay, dur) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("width","28");
+  svg.setAttribute("height", height + "px");
+  svg.setAttribute("viewBox",`0 0 28 ${height}`);
+  svg.style.cssText = `position:fixed;bottom:58px;left:${x}px;z-index:3;transform-origin:bottom center;animation:sway ${dur}s ease-in-out infinite alternate;animation-delay:${delay}s;`;
+
+  // Stalk
+  const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1","14"); line.setAttribute("y1",height);
+  line.setAttribute("x2","14"); line.setAttribute("y2","12");
+  line.setAttribute("stroke",color); line.setAttribute("stroke-width","2");
+  svg.appendChild(line);
+
+  // Grain head (ellipse cluster)
+  for (let i = 0; i < 5; i++) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+    const angle = (i - 2) * 22;
+    const rad = angle * Math.PI / 180;
+    const cx = 14 + Math.sin(rad) * 6;
+    const cy = 10 - i * 5 + (i === 2 ? -2 : 0);
+    e.setAttribute("cx", cx);
+    e.setAttribute("cy", cy < 0 ? 2 : cy);
+    e.setAttribute("rx","3.5"); e.setAttribute("ry","5.5");
+    e.setAttribute("fill", color);
+    e.setAttribute("opacity","0.9");
+    svg.appendChild(e);
+  }
+
+  // Leaves
+  [-1,1].forEach((side, li) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+    const lx = 14, ly = height * 0.45;
+    path.setAttribute("d",`M${lx},${ly} Q${lx+side*18},${ly-18} ${lx+side*24},${ly-38}`);
+    path.setAttribute("stroke","#52b788"); path.setAttribute("stroke-width","2");
+    path.setAttribute("fill","none"); path.setAttribute("opacity","0.75");
+    svg.appendChild(path);
+  });
+
+  document.body.appendChild(svg);
+}
+
+// Spread wheat across bottom
+const colors = ["#d4a853","#c49a3c","#b8960e","#e0b86a"];
+for (let x = -10; x < window.innerWidth + 30; x += 28) {
+  const h = 70 + Math.random() * 55;
+  const c = colors[Math.floor(Math.random() * colors.length)];
+  makeWheat(x, h, c, (Math.random()*2).toFixed(1), (1.8+Math.random()*1.5).toFixed(1));
+}
+
+/* ══════════════════════════════════════
+   🌻 SUNFLOWER SVG
+══════════════════════════════════════ */
+(function() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("width","60"); svg.setAttribute("height","140");
+  svg.setAttribute("viewBox","0 0 60 140");
+  // Stem
+  const stem = document.createElementNS("http://www.w3.org/2000/svg","path");
+  stem.setAttribute("d","M30,140 Q28,100 30,10");
+  stem.setAttribute("stroke","#3a8c3a"); stem.setAttribute("stroke-width","4");
+  stem.setAttribute("fill","none");
+  svg.appendChild(stem);
+  // Petals
+  for (let i = 0; i < 12; i++) {
+    const petal = document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+    const angle = (i / 12) * 360;
+    const rad = angle * Math.PI / 180;
+    petal.setAttribute("cx", 30 + Math.cos(rad)*14);
+    petal.setAttribute("cy", 22 + Math.sin(rad)*14);
+    petal.setAttribute("rx","5"); petal.setAttribute("ry","10");
+    petal.setAttribute("fill","#f9a825");
+    petal.setAttribute("transform",`rotate(${angle},${30+Math.cos(rad)*14},${22+Math.sin(rad)*14})`);
+    svg.appendChild(petal);
+  }
+  // Center
+  const center = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  center.setAttribute("cx","30"); center.setAttribute("cy","22");
+  center.setAttribute("r","9"); center.setAttribute("fill","#4a2c0a");
+  svg.appendChild(center);
+  // Leaf
+  const leaf = document.createElementNS("http://www.w3.org/2000/svg","ellipse");
+  leaf.setAttribute("cx","18"); leaf.setAttribute("cy","70");
+  leaf.setAttribute("rx","12"); leaf.setAttribute("ry","7");
+  leaf.setAttribute("fill","#3a8c3a"); leaf.setAttribute("opacity","0.8");
+  leaf.setAttribute("transform","rotate(-35,18,70)");
+  svg.appendChild(leaf);
+
+  document.getElementById("sunflower").appendChild(svg);
+})();
+
+/* ══════════════════════════════════════
+   🦋 BUTTERFLIES
+══════════════════════════════════════ */
+const butterflies = [
+  { left: "25%", top: "35%", dur: 8,  delay: 0 },
+  { left: "65%", top: "45%", dur: 11, delay: -4 },
+  { left: "45%", top: "60%", dur: 9,  delay: -7 },
+];
+butterflies.forEach(b => {
+  const el = document.createElement("div");
+  el.className = "butterfly";
+  el.style.left = b.left; el.style.top = b.top;
+  el.style.animationDuration = b.dur + "s";
+  el.style.animationDelay = b.delay + "s";
+  el.innerHTML = `<span class="wing-flap">🦋</span>`;
+  document.body.appendChild(el);
+});
+
+/* ══════════════════════════════════════
+   🌿 FLOATING LEAVES
+══════════════════════════════════════ */
+function spawnLeaf() {
+  const el = document.createElement("div");
+  el.className = "leaf";
+  el.style.left = (Math.random()*100) + "%";
+  el.style.top = "-30px";
+  el.style.animationDuration = (6+Math.random()*6) + "s";
+  el.style.animationDelay = "0s";
+  el.textContent = ["🍃","🌿","🍀"][Math.floor(Math.random()*3)];
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 12000);
+}
+setInterval(spawnLeaf, 2500);
+spawnLeaf();
+
+/* ══════════════════════════════════════
+   ✨ FIREFLIES
+══════════════════════════════════════ */
+for (let i = 0; i < 14; i++) {
+  const f = document.createElement("div");
+  f.className = "firefly";
+  f.style.left = (10 + Math.random()*80) + "%";
+  f.style.top = (30 + Math.random()*55) + "%";
+  f.style.animationDuration = (6+Math.random()*8)+"s,"+(1.2+Math.random()*1.5)+"s";
+  f.style.animationDelay = (Math.random()*6)+"s,"+(Math.random()*2)+"s";
+  document.body.appendChild(f);
+}
+
+/* ══════════════════════════════════════
+   💧 DEW DROPS (soft rain effect)
+══════════════════════════════════════ */
+for (let i = 0; i < 18; i++) {
+  const d = document.createElement("div");
+  d.className = "dew";
+  d.style.left = (Math.random()*100)+"%";
+  d.style.animationDuration = (3+Math.random()*4)+"s";
+  d.style.animationDelay = (Math.random()*6)+"s";
+  document.body.appendChild(d);
+}
+
+/* ══════════════════════════════════════
+   🎙️ VOICE COMMAND ENGINE
+══════════════════════════════════════ */
+let recognition = null;
+let isListening = false;
+let synth = window.speechSynthesis;
+
+// Show hint bubble after 2s
+setTimeout(() => {
+  const hint = document.getElementById("voiceHint");
+  hint.classList.add("show");
+  setTimeout(() => hint.classList.remove("show"), 3500);
+}, 2000);
+
+// ── Init Speech Recognition ──
+function initRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    setVoiceStatus("❌ Voice not supported in this browser", "");
+    return null;
+  }
+  const r = new SpeechRecognition();
+  r.lang = "en-IN";
+  r.continuous = false;
+  r.interimResults = true;
+
+  r.onstart = () => {
+    setVoiceStatus("🔴 Listening… speak now", "active");
+    document.getElementById("voiceFab").classList.add("listening");
+    document.getElementById("voicePanel").classList.add("listening");
+  };
+
+  r.onresult = (e) => {
+    let interim = "", final = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    showTranscript(final || interim);
+    if (final) processCommand(final.toLowerCase().trim());
+  };
+
+  r.onend = () => {
+    isListening = false;
+    document.getElementById("voiceFab").classList.remove("listening");
+    document.getElementById("voicePanel").classList.remove("listening");
+    if (!document.getElementById("voiceReply").classList.contains("show"))
+      setVoiceStatus("Tap mic or a chip to try again", "");
+  };
+
+  r.onerror = (e) => {
+    isListening = false;
+    document.getElementById("voiceFab").classList.remove("listening");
+    document.getElementById("voicePanel").classList.remove("listening");
+    setVoiceStatus("⚠️ " + (e.error === "not-allowed" ? "Mic blocked — allow access" : "Error: " + e.error), "");
+  };
+
+  return r;
+}
+
+// ── Toggle mic ──
+function toggleVoice() {
+  const panel = document.getElementById("voicePanel");
+  if (!panel.classList.contains("open")) {
+    panel.classList.add("open");
+  }
+  if (isListening) {
+    recognition && recognition.stop();
+    isListening = false;
+  } else {
+    startListening();
+  }
+}
+
+function startListening() {
+  recognition = initRecognition();
+  if (!recognition) return;
+  clearReply();
+  try {
+    recognition.start();
+    isListening = true;
+  } catch(e) {
+    setVoiceStatus("⚠️ Could not start mic", "");
+  }
+}
+
+function closeVoicePanel() {
+  document.getElementById("voicePanel").classList.remove("open");
+  recognition && recognition.stop();
+  isListening = false;
+  document.getElementById("voiceFab").classList.remove("listening");
+}
+
+// ── UI helpers ──
+function setVoiceStatus(msg, cls) {
+  const el = document.getElementById("voiceStatus");
+  el.textContent = msg;
+  el.className = "voice-status" + (cls ? " " + cls : "");
+}
+function showTranscript(text) {
+  const el = document.getElementById("voiceTranscript");
+  el.textContent = "🗣️ \"" + text + "\"";
+  el.classList.add("show");
+}
+function showReply(html) {
+  document.getElementById("voiceReplyText").innerHTML = html;
+  document.getElementById("voiceReply").classList.add("show");
+}
+function clearReply() {
+  document.getElementById("voiceTranscript").classList.remove("show");
+  document.getElementById("voiceReply").classList.remove("show");
+}
+
+// ── Text-to-Speech ──
+function speak(text) {
+  if (!synth) return;
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = "en-IN";
+  utt.rate = 0.95;
+  utt.pitch = 1.05;
+  utt.onstart = () => setVoiceStatus("🔊 Speaking…", "speaking");
+  utt.onend   = () => setVoiceStatus("Tap mic to ask another question", "");
+  synth.speak(utt);
+}
+
+// ── Process voice command ──
+function processCommand(cmd) {
+  let reply = "";
+  let speech = "";
+
+  // 🌾 Crop
+  if (cmd.includes("crop") || cmd.includes("plant") || cmd.includes("grow") || cmd.includes("cultivat")) {
+    if (condition.includes("rain")) {
+      reply = "🌱 <b>Rice</b> — perfect in current rainy conditions. High moisture supports paddy growth.";
+      speech = "Based on current rainy weather, Rice is the best crop to grow right now.";
+    } else if (temp > 30) {
+      reply = "🌽 <b>Corn</b> — thrives in warm climate. Ensure regular irrigation in heat.";
+      speech = "With temperatures above 30 degrees, Corn is most suitable for cultivation.";
+    } else if (temp >= 20 && humidity < 60) {
+      reply = "🌾 <b>Wheat</b> — ideal conditions! Moderate temp and low humidity are perfect.";
+      speech = "Current conditions are ideal for Wheat cultivation.";
+    } else {
+      reply = "🌿 Mixed conditions — consider <b>Lentils</b> or <b>Chickpeas</b> which are adaptive.";
+      speech = "Current conditions suggest Lentils or Chickpeas as suitable crops.";
+    }
+  }
+
+  // 💧 Irrigation
+  else if (cmd.includes("irrig") || cmd.includes("water") || cmd.includes("sprinkl")) {
+    if (condition.includes("rain")) {
+      reply = "💧 <b>Skip irrigation today.</b> Rainfall provides sufficient moisture. Save water!";
+      speech = "No irrigation needed today. Rainfall is providing sufficient moisture.";
+    } else if (humidity < 40) {
+      reply = "🚿 <b>Increase watering immediately.</b> Humidity is critically low at " + humidity + "%.";
+      speech = "Humidity is very low. Increase watering frequency immediately.";
+    } else {
+      reply = "💧 <b>Normal schedule.</b> Moisture levels are adequate — maintain current routine.";
+      speech = "Maintain your normal irrigation schedule. Moisture levels are adequate.";
+    }
+  }
+
+  // 🌡️ Weather / temperature
+  else if (cmd.includes("weather") || cmd.includes("temp") || cmd.includes("condition") || cmd.includes("hot") || cmd.includes("cold")) {
+    reply = `🌡️ <b>${temp.toFixed(1)}°C</b> &nbsp;|&nbsp; 💧 <b>${humidity}%</b> humidity &nbsp;|&nbsp; 💨 <b>${wind} m/s</b> wind<br><small style="opacity:0.7">Condition: ${condition}</small>`;
+    speech = `Current temperature is ${temp.toFixed(1)} degrees Celsius. Humidity is ${humidity} percent. Wind speed is ${wind} metres per second.`;
+  }
+
+  // ⚠️ Disease
+  else if (cmd.includes("disease") || cmd.includes("pest") || cmd.includes("fungus") || cmd.includes("blight")) {
+    if (temp > 30 && humidity > 70) {
+      reply = "⚠️ <b>High disease risk!</b> Hot and humid — ideal for fungal blight. Apply fungicide.";
+      speech = "Warning! High disease risk detected. Hot and humid conditions favor fungal blight. Apply fungicide immediately.";
+    } else if (humidity > 75) {
+      reply = "⚠️ <b>Moderate risk.</b> High humidity can trigger mildew. Monitor crops closely.";
+      speech = "Moderate disease risk due to high humidity. Monitor your crops for mildew.";
+    } else {
+      reply = "✅ <b>Low disease risk.</b> Conditions are healthy. Continue normal monitoring.";
+      speech = "Low disease risk. Current conditions are healthy for your crops.";
+    }
+  }
+
+  // 🧪 Fertilizer
+  else if (cmd.includes("fertili") || cmd.includes("nutrient") || cmd.includes("manure") || cmd.includes("compost")) {
+    if (condition.includes("clear")) {
+      reply = "☀️ <b>Perfect day for fertilizer!</b> Apply NPK in the morning for best absorption.";
+      speech = "Today is perfect for fertilizer application. Apply NPK in the morning for best absorption.";
+    } else if (condition.includes("rain")) {
+      reply = "🌧️ <b>Avoid fertilizing today.</b> Rain will wash nutrients away. Wait for dry weather.";
+      speech = "Avoid fertilizing during rain as nutrients will be washed away. Wait for dry weather.";
+    } else {
+      reply = "🌿 Apply <b>organic compost</b> in cool morning hours. Avoid midday application.";
+      speech = "Apply organic compost in the cool morning hours for best results.";
+    }
+  }
+
+  // 🌪️ Wind / storm
+  else if (cmd.includes("wind") || cmd.includes("storm") || cmd.includes("alert") || cmd.includes("danger")) {
+    if (wind > 12) {
+      reply = `🌪️ <b>Strong wind alert!</b> ${wind} m/s — secure greenhouse structures and support tall plants.`;
+      speech = `Strong wind alert! Wind speed is ${wind} metres per second. Secure your greenhouse and support tall plants.`;
+    } else if (alertMsg) {
+      reply = "🚨 Active alerts: <b>" + alertMsg.replace(/\n/g, " | ") + "</b>";
+      speech = "Active weather alert: " + alertMsg.replace(/\n/g, ". ");
+    } else {
+      reply = "✅ <b>No active alerts.</b> Conditions are safe for field work.";
+      speech = "No active weather alerts. Conditions are safe for field work.";
+    }
+  }
+
+  // 🌱 Soil
+  else if (cmd.includes("soil") || cmd.includes("earth") || cmd.includes("ground") || cmd.includes("mud")) {
+    if (condition.includes("rain"))
+      reply = "🌱 <b>Clay soil</b> is ideal now — excellent water retention in rainy conditions.";
+    else if (temp > 30)
+      reply = "🌱 <b>Sandy loam</b> preferred — drains well in heat, preventing root rot.";
+    else
+      reply = "🌱 <b>Loamy soil</b> is best for current mild conditions — balanced drainage.";
+    speech = reply.replace(/<[^>]+>/g, "");
+  }
+
+  // ☀️ Sunlight / field activity
+  else if (cmd.includes("sun") || cmd.includes("harvest") || cmd.includes("spray") || cmd.includes("field")) {
+    if (condition.includes("clear"))
+      reply = "☀️ <b>Excellent day!</b> Clear skies — ideal for harvesting, spraying, and field work.";
+    else
+      reply = "🌥️ <b>Partial activity day.</b> Avoid heavy spraying. Light field work is fine.";
+    speech = reply.replace(/<[^>]+>/g, "");
+  }
+
+  // Read all advice
+  else if (cmd.includes("read") || cmd.includes("summary") || cmd.includes("all advice") || cmd.includes("tell me")) {
+    const all = adviceItems.map(a => a.label + ": " + a.text).join(". ");
+    reply = "📋 <b>Reading all advisory…</b><br><small>" + adviceItems.map(a => `<b>${a.label}:</b> ${a.text}`).join("<br>") + "</small>";
+    speech = "Here is your complete farming advisory. " + all;
+  }
+
+  // Help
+  else if (cmd.includes("help") || cmd.includes("what can") || cmd.includes("command")) {
+    reply = "🎙️ Try: <b>crop, irrigation, weather, disease, fertilizer, wind, soil, harvest, read all</b>";
+    speech = "You can ask about crops, irrigation, weather, disease risk, fertilizer, wind alerts, soil type, or say read all advice.";
+  }
+
+  // Fallback
+  else {
+    reply = "🤖 Not sure about that. Try: <b>crop, irrigation, weather, disease, fertilizer, soil, wind</b>";
+    speech = "I didn't understand that command. Try asking about crops, irrigation, weather, or disease risk.";
+  }
+
+  setVoiceStatus("", "");
+  showReply(reply);
+  speak(speech);
+}
+
+// ── Chip shortcut ──
+function runChip(text) {
+  clearReply();
+  showTranscript(text);
+  processCommand(text.toLowerCase());
+  // open panel if not open
+  document.getElementById("voicePanel").classList.add("open");
+}
+</script>
+
+<!-- inject sway keyframe for wheat SVGs -->
+<style>
+@keyframes sway {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(5deg); }
+}
+</style>
+</body>
+</html>
